@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+*.egg-info/
+dist/
+build/
+results/
+
+# training artifacts: large logs/HTML rollouts, regenerable
+sft/checkpoints/
+rl/checkpoints/
+dpo/checkpoints/
+# regenerable from prepare_data.py + Mamo + gpt-5.4 results
+sft/data/
+dpo/data/
+logs/

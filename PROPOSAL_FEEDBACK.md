@@ -1,0 +1,5 @@
+- The frontier failure examples are placeholders, make sure these exist!
+- Eval design is strong -- automated, multi-criteria scoring, unit checking, etc. The contamination check via parameter resampling is a nice touch.
+- Train/eval template separation is good. Worth acknowledging that if training and eval templates share structural patterns, the model might learn template regularities rather than genuine formulation ability.
+- RL plan (execution-based binary reward, DPO on self-generated pairs) is well-suited to this task -- would encourage trying it! Although, I'm not sure if Tinker implemented DPO, so you might have to do binary rewards (e.g., PPO).
+- Example 5 (wrong formulation, right objective) is a nice eval idea. Make sure you have enough of these in the benchmark to actually measure it.

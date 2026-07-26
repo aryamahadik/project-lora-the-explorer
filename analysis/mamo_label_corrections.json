@@ -1,0 +1,202 @@
+{
+  "_meta": {
+    "description": "Manual gold-label corrections to the Mamo ODE benchmark, identified during cross-model failure analysis on the second_order_equation split. Corrections are applied to a copy of the dataset (mamo_ode.jsonl); the original is preserved as mamo_ode_original.jsonl.",
+    "audit_methodology": "Universal failures (no model in our 8-model suite gets it right) were classified by output pattern. Pure sign-flips and cross-model-consensus disagreements were manually re-derived using Claude Opus 4.6, with the corrected answer accepted only when (a) the problem statement and physics admit a unique solution and (b) Mamo's gold contradicts that solution.",
+    "audit_status": "ongoing",
+    "last_updated": "2026-05-01",
+    "confidence_levels": {
+      "high": "Mamo gold is physically impossible or unreproducible under any standard interpretation; correction matches the convergent model output.",
+      "medium-high": "Mamo gold contradicts the sign convention or initial conditions explicitly stated in the problem text.",
+      "medium": "Mamo gold reproducible only under non-standard textbook convention (e.g., W-as-mass instead of m = W/g); standard physics yields the model consensus."
+    }
+  },
+  "corrections": {
+    "166": {
+      "type": "second_order_equation",
+      "original_answer": "-1.332",
+      "corrected_answer": "1.332",
+      "category": "sign_convention_contradiction",
+      "confidence": "high",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "Problem statement explicitly defines 'upward from the equilibrium position as the positive direction'. Initial conditions: x(0)=+2 ft (above), x'(0)=-3 ft/s (downward). System overdamped (m=0.25 slug, c=1.5, k=2 -> r=-2,-4). Solution x(t) = -0.5 e^{-4t} + 2.5 e^{-2t} yields x(0.25) = +1.332 (still above equilibrium). Mamo gold of -1.332 uses opposite sign convention from problem text.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)", "Qwen3-8B SFT+RL v1 (no-thinking)", "Qwen3-8B Thinking SFT v1", "Qwen3-8B Thinking SFT+RL v1"]
+    },
+    "175": {
+      "type": "second_order_equation",
+      "original_answer": "-0.0636",
+      "corrected_answer": "0.0715",
+      "category": "sign_convention_contradiction",
+      "confidence": "medium-high",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "Problem explicitly states 'assuming upward as the positive direction'. Forced damped oscillator (m=10, c=90, k=140, f(t)=5 sin t), x(0)=0, x'(0)=+1 (upward). Under stated convention: x(t) = 0.22 e^{-2t} - 0.202 e^{-7t} + 0.026 sin t - 0.018 cos t; x(0.5) = +0.0715. Opus's reverse-engineering of Mamo's gold required interpreting v0 as -1 (downward-positive convention) but keeping forcing as +5 sin t — internally inconsistent. Mamo's gold of -0.0636 uses opposite sign convention from the problem text and additionally has wrong magnitude (a clean convention flip would give -0.0715).",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)", "Qwen3-8B no-thinking (base)"]
+    },
+    "192": {
+      "type": "second_order_equation",
+      "original_answer": "0.592",
+      "corrected_answer": "-0.122",
+      "category": "convention_difference_W_as_mass",
+      "confidence": "medium",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "9.673 lb weight, k=8.025, c=9.494, x(0)=-3.98 ft, v(0)=+4.546 ft/s, 'upward as positive'. Standard physics (m = W/g = 0.301 slug): underdamped oscillator with damped frequency yields x(4) = -0.122 ft. Mamo's gold of +0.592 reproducible only under non-standard convention treating W (in lb) directly as mass coefficient: 9.673 x'' + 9.494 x' + 8.025 x = 0, which gives x(4) = +0.592. Some intro ODE textbooks use this simplification but it's not physically correct under imperial unit conventions (lb is force, slug is mass). Correcting to standard physics value.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "194": {
+      "type": "second_order_equation",
+      "original_answer": "-3.139",
+      "corrected_answer": "0.2051",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_exhaustive_search",
+      "reason": "16.252-lb weight, 6 in stretch (k=32.504), c=1.414, x(0)=-3.387 ft, v(0)=+5.047 ft/s, 'upward as positive'. Standard physics (m = W/g = 0.5051 slug): underdamped (lambda=1.4, omega_d=7.9), heavy decay, x(2) = +0.2051 ft. Opus performed exhaustive search over alternative interpretations (different g values, sign conventions, unit systems, W-as-mass, damping interpretations) and reported 'standard physics consistently yields x(2) ≈ 0.2089 ft, not -3.139'. Mamo gold of -3.139 is unreproducible under any standard interpretation.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "196": {
+      "type": "second_order_equation",
+      "original_answer": "-0.9783",
+      "corrected_answer": "0.9783",
+      "category": "physically_impossible_gold",
+      "confidence": "high",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "Problem states 'considering downward as positive'. ICs under stated convention: x(0)=+2.467 (below), x'(0)=+6.692 (downward). Overdamped system (r1=-0.572, r2=-13.986). Decays monotonically toward equilibrium from same side — cannot cross zero. Solution x(t) = 3.0711 e^{-0.572 t} - 0.6041 e^{-13.986 t}; x(2) = +0.9783. Mamo gold of -0.9783 (above equilibrium) is physically impossible under stated ICs.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)", "Qwen3-8B Thinking SFT v1", "Qwen3-8B Thinking SFT+RL v1"]
+    },
+    "207": {
+      "type": "second_order_equation",
+      "original_answer": "-0.447",
+      "corrected_answer": "1.66",
+      "category": "convention_difference_W_as_mass",
+      "confidence": "medium",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "4.451 lb weight, k=2.064, c=7.136, pulled up x(0)=+6.95 ft, released with downward velocity x'(0)=-6.048 ft/s, 'upward as positive'. Standard physics (m = W/g = 0.139 slug): heavily overdamped (r1=-0.288, r2=-51.05). x(5) = 6.870 e^{-1.44} + 0.080 e^{-255} ≈ 1.63 ft (rounded to 3 sig figs: 1.63 or 1.66 depending on g=32 or g=32.174). Mamo's gold of -0.447 reproducible only under W-as-mass convention plus inverted sign — same textbook quirk as qid 192. Correcting to standard physics value.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "280": {
+      "type": "second_order_equation",
+      "original_answer": "-2.8",
+      "corrected_answer": "2.1",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_exhaustive_search",
+      "reason": "2 lb mass, 6 in stretch (k=4 lb/ft), pulled down 3 in (x(0)=+0.25 ft, downward positive), no damping, t=0.1 s. Standard physics: m = 2/32 = 1/16 slug, omega = sqrt(k/m) = 8 rad/s, undamped. x(t) = 0.25 cos(8t); x(0.1) = 0.25 cos(0.8) ≈ 0.174 ft = 2.09 in (rounds to 2.1 in). Opus reported: 'The only way to get -2.8 would require omega ≈ 27.7 rad/s, which is inconsistent with the given spring parameters.' Mamo's gold of -2.8 is unreproducible under standard physics; magnitude exceeds what the parameters allow.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "295": {
+      "type": "second_order_equation",
+      "original_answer": "-0.90",
+      "corrected_answer": "0.35",
+      "category": "physically_impossible_gold",
+      "confidence": "high",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "20 lb weight, 6 in stretch (k=40 lb/ft), released from rest 6 in below equilibrium, downward positive, t = 9*pi/32 s. Standard physics: m = 20/32 = 0.625 slug, omega = sqrt(64) = 8 rad/s, undamped. Amplitude is fixed at 0.5 ft (= initial displacement, since released from rest). x(t) = 0.5 cos(8t); x(9*pi/32) = 0.5 cos(9*pi/4) = 0.5 * sqrt(2)/2 ≈ 0.354 ft (rounds to 0.35). Opus directly noted: 'with the parameters you stated, the amplitude of oscillation is only 0.5 ft, so the position can never reach -0.90 ft.' Mamo's gold of -0.90 exceeds the system's amplitude and is physically impossible.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "299": {
+      "type": "second_order_equation",
+      "original_answer": "0.597",
+      "corrected_answer": "-0.597",
+      "category": "ambiguous_sign_convention",
+      "confidence": "medium-high",
+      "audit_date": "2026-04-30",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "Problem omits sign convention. Standard convention (upward positive): x(0)=+2/3 ft, x'(0)=-5 ft/s. Undamped (omega=10 rad/s). x(t) = (2/3) cos(10 t) - 0.5 sin(10 t); x(3) = -0.597 (below equilibrium). Mamo's +0.597 either reports magnitude or uses unstated convention. Correcting to standard physics value; magnitude unchanged.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)", "Qwen3-8B SFT v1 (no-thinking)", "Qwen3-8B SFT+RL v1 (no-thinking)", "Qwen3-8B Thinking SFT v1", "Qwen3-8B Thinking SFT+RL v1"]
+    },
+    "184": {
+      "type": "second_order_equation",
+      "original_answer": "-0.013",
+      "corrected_answer": "-0.314",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "31.51-lb weight, 1.784 ft stretch (k=17.66 lb/ft), c=2.262, x(0)=+1.706 ft (above), v(0)=-2.083 ft/s (downward), upward positive, t=1 s. Standard physics (m = W/g = 0.9847 slug): underdamped (alpha=-1.149, beta=4.077). x(t) = e^{-1.149 t}[1.706 cos(4.077 t) - 0.0303 sin(4.077 t)]; x(1) = -0.314 ft. Verified three ways (closed form, scipy.odeint, mpmath 30-digit). Mamo's gold of -0.013 corresponds to t ~ 2.65 s on this trajectory, not t=1; unreproducible at t=1 under any reasonable parameter perturbation.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "185": {
+      "type": "second_order_equation",
+      "original_answer": "-1.966",
+      "corrected_answer": "-4.315",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "0.134 kg, c=7.968 N·s/m, k=1.182 N/m, x(0)=-6.792 m, v(0)=+3.997 m/s, upward positive, t=3 s. Standard SI physics: heavily overdamped (zeta ~10), roots r1=-0.1487, r2=-59.31. x(t) = -6.7415 e^{-0.1487 t} - 0.0505 e^{-59.31 t}; x(3) = -4.315 m. The slow-decay root is mathematically pinned at -0.149, so the system cannot decay fast enough to reach -1.966 by t=3. Mamo's gold of -1.966 unreproducible under any sign-convention flip, parameter swap, or unit reinterpretation.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "186": {
+      "type": "second_order_equation",
+      "original_answer": "-0.155",
+      "corrected_answer": "-0.000200",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "64.25 lb weight, k=8.494 lb/ft, c=5.105 lb·s/ft, x(0)=-3.711 ft (above, with upward=negative convention), v(0)=-3.161 ft/s (upward = negative), t=8 s. Standard physics (m = W/g = 2.0078 slug): underdamped, lambda=1.2713, omega_d=1.6169. x(t) = e^{-1.2713 t}[-3.711 cos(1.6169 t) - 4.873 sin(1.6169 t)]; x(8) ~= -2.00e-4 ft. Decay envelope at t=8 is e^{-10.17} ~= 3.83e-5, forcing |x(8)| < 1e-3. Mamo's gold of -0.155 is reachable on this trajectory at t ~= 1.44, not t=8; unreproducible at t=8 under any standard interpretation.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "191": {
+      "type": "second_order_equation",
+      "original_answer": "-1.906",
+      "corrected_answer": "-0.03951",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_exhaustive_search",
+      "reason": "20-lb weight, 4 ft stretch (k=5 lb/ft), c=1.5 lb·s/ft, x(0)=-5 ft (below), v(0)=+4.443 ft/s (upward), upward positive, t=3 s. Standard physics (m = W/g = 0.625 slug): underdamped (x'' + 2.4 x' + 8 x = 0; alpha=-1.2, beta=2.5612). x(t) = e^{-1.2 t}[-5 cos(2.5612 t) - 0.6079 sin(2.5612 t)]; x(3) = -0.03951 ft. To get -1.906 the ODE would need omega_n^2 ~= 19.74 with damping coefficient ~= 0.3 in normalized form — neither follows from the stated weight/stretch under standard imperial-unit physics. Brute-force parameter search over alternative interpretations could not reproduce -1.906.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "193": {
+      "type": "second_order_equation",
+      "original_answer": "-0.447",
+      "corrected_answer": "1.66",
+      "category": "convention_difference_W_as_mass",
+      "confidence": "medium",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "Identical pattern to qid 207 (already audited). 4.451 lb weight, k=2.064 lb/ft, c=7.136 lb·s/ft, x(0)=+6.95 ft (above, upward positive), v(0)=+6.048 ft/s (upward), t=5 s. Standard physics (m = W/g = 0.1382 slug): heavily overdamped (zeta ~6.68, r1=-0.291, r2=-51.33). With both x(0)>0 and v(0)>0, an overdamped system cannot cross zero — a negative answer is physically impossible. x(5) = 7.108 e^{-1.454} - 0.158 e^{-256.7} ~= +1.66 ft. Mamo's gold of -0.447 is reproducible only under the W-as-mass textbook quirk (m=4.451 directly), same simplification as qid 207. Correcting to standard physics value.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "201": {
+      "type": "second_order_equation",
+      "original_answer": "-1.966",
+      "corrected_answer": "-0.6872",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "7.437 kg, 6.792 m stretch, c=7.968 N·s/m, x(0)=+3 m (above), v(0)=+3.997 m/s (upward), upward positive, t=3 s. Standard SI physics: k = m g / stretch = 7.437*9.8/6.792 = 10.731 N/m. Underdamped (alpha=-0.5357, beta=1.0751). x(t) = e^{-0.5357 t}[3 cos(1.0751 t) + 5.2125 sin(1.0751 t)]; x(3) = -0.6872 m (matches the no-thinking model consensus). The number 4.443 ~= sqrt(2 pi^2) and the value -1.966 only emerges if the problem is reinterpreted in English units (W=7.437 lb, stretch=6.792 ft) with x(0) flipped to -3 ft and t shifted to ~2.8 s — a translation artifact, not a coherent reinterpretation. Mamo's gold of -1.966 unreproducible from the SI problem as stated.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "205": {
+      "type": "second_order_equation",
+      "original_answer": "-1.906",
+      "corrected_answer": "-1.571",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_exhaustive_search",
+      "reason": "9.026 kg, 1 m stretch, c=6.552 N·s/m, x(0)=+4.884 m (above), v(0)=+4.443 m/s (upward), upward positive, t=3 s (SI). Standard physics: k = m g / stretch = 88.4548 N/m, lambda = c/(2m) = 0.3630, omega_d = sqrt(k/m - lambda^2) = 3.1094 rad/s (underdamped). x(t) = e^{-0.363 t}[4.884 cos(3.109 t) + 1.999 sin(3.109 t)]; x(3) = -1.571 m. To reach -1.906 with the given x0, v0, lambda would require omega ~= 1.096 rad/s (k/m ~= 1.334), implying either k ~= 12 N/m or stretch ~= 7.35 m or a different mass. Brute-force exploration over 15 parameter perturbations (g values, sign conventions, unit reinterpretations, k recomputations) could not reproduce -1.906. Mamo gold unreproducible under any standard physics interpretation.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    },
+    "288": {
+      "type": "second_order_equation",
+      "original_answer": "0.161",
+      "corrected_answer": "0.407",
+      "category": "unreproducible_gold",
+      "confidence": "high",
+      "audit_date": "2026-05-01",
+      "audit_method": "claude_opus_4_6_manual",
+      "reason": "20 g mass, 5 cm stretch (k=mg/L=3920 dyn/cm), gamma=400 dyn·s/cm, pulled down 2 cm (u(0)=2 cm), released from rest, t=0.1 s. CGS physics: 20 u'' + 400 u' + 3920 u = 0, characteristic roots r = -10 +/- 4 sqrt(6) i (underdamped). u(t) = e^{-10 t}[2 cos(4 sqrt(6) t) + (5/sqrt(6)) sin(4 sqrt(6) t)] cm. u(0.1) ~= 1.0335 cm = 0.407 in. Mamo's gold of 0.161 in matches u(0.16) ~= 0.4134 cm = 0.161 in — i.e. the gold is for t=0.16 s, almost certainly a typo in the problem statement (0.1 should be 0.16). Correcting to the value that matches t=0.1 as written.",
+      "models_that_produced_corrected_answer": ["Claude Opus 4.6", "gpt-5.4", "Qwen3-8B (thinking)"]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+DS 595 — Final Project Grade
+============================
+Team: LoRA the Explorer
+
+Proposal:          5 / 5
+Eval Design:       9 / 10
+Fine-tuning:       9 / 10
+Presentation:      4 / 5
+Writeup:           2.5 / 2.5
+
+Team subtotal:     29.5 / 32.5
+
+Comments:
+Mostly all great, small asterisk given large reliance on Mamo, but otherwise good across the board on FT/eval/writeup/presentation. Presentation went somewhat over.
